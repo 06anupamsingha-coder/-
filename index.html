@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>প্রিয়রা (Pri-Aura) — Online Store</title>
+  <style>
+    :root {
+      --bg: #fdf8f5;
+      --surface: #ffffff;
+      --text: #2a1810;
+      --muted: #7c6258;
+      --accent: #7f1d1d;
+      --accent-hover: #5c1313;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --border: #eedfd8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(253, 248, 245, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .cart-btn {
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(127, 29, 29, 0.2);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .cart-btn:hover { transform: translateY(-1px); opacity: 0.96; }
+
+    .hero {
+      max-width: 1120px;
+      margin: 28px auto 12px;
+      padding: 0 20px;
+    }
+
+    .hero-box {
+      background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 60%, #b45309 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 38px 30px;
+      box-shadow: 0 14px 30px rgba(69, 10, 10, 0.16);
+      border: 1px solid rgba(254, 243, 199, 0.25);
+    }
+
+    .hero-box h1 {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      margin-bottom: 8px;
+      color: #fffbeb;
+    }
+    .hero-box p { opacity: 0.94; max-width: 640px; }
+
+    .toolbar {
+      max-width: 1120px;
+      margin: 22px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fffbeb;
+      border-color: var(--accent);
+    }
+
+    .grid {
+      max-width: 1120px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 28px rgba(127, 29, 29, 0.1);
+      border-color: #d6b6a8;
+    }
+
+    .card img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background: #f7ece6;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+
+    .category {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .price { font-size: 1.12rem; font-weight: 800; color: var(--accent); margin-top: auto; }
+
+    .add-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--gold-soft);
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .add-btn:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 24, 16, 0.5);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(440px, 100%);
+      background: var(--bg);
+      height: 100%;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      border-left: 1px solid var(--border);
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      gap: 10px;
+    }
+
+    .qty-controls button {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    form input, form select, form textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+    form input:focus, form select:focus, form textarea:focus {
+      outline: 2px solid rgba(127, 29, 29, 0.22);
+      border-color: var(--accent);
+    }
+
+    .pay-info {
+      background: var(--gold-soft);
+      border: 1px solid #f5d08a;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(127, 29, 29, 0.2);
+    }
+    .primary-btn:hover { background: var(--accent-hover); }
+
+    .msg {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #451a03;
+      padding: 12px;
+      border-radius: 10px;
+      display: none;
+      font-size: 0.92rem;
+    }
+
+    footer {
+      background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 65%, #92400e 100%);
+      color: #fffbeb;
+      padding: 28px 20px;
+      margin-top: 20px;
+      border-top: 2px solid rgba(254, 243, 199, 0.25);
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #2a1810;
+      background: var(--gold-soft);
+      border: 1px solid #f5d08a;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .footer-link:hover {
+      transform: translateY(-2px);
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="#" id="brandLogo">প্রিয়রা (Pri-Aura)</a>
+      <button class="cart-btn" id="openCartBtn">অর্ডার করুন (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-box">
+      <h1 id="heroTitle">প্রিয়রা (Pri-Aura) — আপনার পছন্দের কালেকশন</h1>
+      <p id="heroSubtitle">প্রোডাক্টের ছবি, দাম ও বিবরণ দেখে সরাসরি অর্ডার করুন। কুরিয়ারের মাধ্যমে দেশের যেকোনো প্রান্তে  ক্যাশ-অন-ডেলিভারি সুবিধা।</p>
+    </div>
+  </section>
+
+  <div class="toolbar" id="filters"></div>
+  <main class="grid" id="productGrid"></main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong style="font-size:1.1rem;">প্রিয়রা (Pri-Aura)</strong>
+        <p style="font-size:0.88rem;opacity:0.9;"></p>
+      </div>
+      <div class="footer-links">
+        <a class="footer-link" id="fbPageLink" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">
+          Facebook Page
+        </a>
+        <a class="footer-link" id="waFooterLink" href="https://wa.me/8801889901800" target="_blank" rel="noopener noreferrer">
+          WhatsApp: +880 1889-901800
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="drawer-backdrop" id="cartBackdrop">
+    <aside class="drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>আপনার কার্ট</h2>
+        <button id="closeCartBtn" style="border:none;background:none;font-size:1.3rem;cursor:pointer;color:var(--accent);">✕</button>
+      </div>
+
+      <div id="cartItems"></div>
+
+      <div style="border-top:1px solid var(--border); padding-top:12px;">
+        <div style="display:flex;justify-content:space-between;"><span>সাবটোটাল</span><strong id="subtotal">৳0</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>ডেলিভারি চার্জ</span><strong id="deliveryFee">৳0</strong></div>
+        <div style="display:flex;justify-content:space-between;font-size:1.1rem;margin-top:6px;color:var(--accent);"><span>মোট</span><strong id="grandTotal">৳0</strong></div>
+      </div>
+
+      <form id="orderForm">
+        <label>আপনার নাম
+          <input type="text" id="custName" required placeholder="যেমন: রাফি আহমেদ" />
+        </label>
+        <label>মোবাইল নম্বর
+          <input type="tel" id="custPhone" required placeholder="01XXXXXXXXX" />
+        </label>
+        <label>ডেলিভারি এলাকা
+          <select id="zone"></select>
+        </label>
+        <label>পেমেন্ট পদ্ধতি
+          <select id="paymentMethod">
+            <option value="COD">ক্যাশ-অন-ডেলিভারি (COD)</option>
+            <option value="bKash">bKash (বিকাশ)</option>
+            <option value="Nagad">Nagad (নগদ)</option>
+          </select>
+        </label>
+        <div id="payInfo" class="pay-info"></div>
+        <label>সম্পূর্ণ ঠিকানা
+          <textarea id="custAddress" rows="2" required placeholder="গ্রাম,উপজেলা,কুমিল্লা"></textarea>
+        </label>
+        <button type="submit" class="primary-btn">WhatsApp-এ অর্ডার কনফার্ম করুন</button>
+      </form>
+
+      <div class="msg" id="orderMsg"></div>
+    </aside>
+  </div>
+
+  <script>
+    const FALLBACK_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Crect width='100%25' height='100%25' fill='%23f7ece6'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%237f1d1d' font-size='24'%3ENo Image%3C/text%3E%3C/svg%3E";
+
+    const priAuraStore = {
+      brandName: { bn: "প্রিয়রা", en: "Pri-Aura" },
+      whatsappNumber: "8801889901800",
+      facebookUrl: "https://www.facebook.com/", // <-- আপনার ফেসবুক পেজের লিংক বসান
+      storageKey: "pri_aura_cart",
+      currency: { code: "BDT", symbol: "৳" },
+      delivery: {
+        cashOnDelivery: true,
+        courierPartner: "Steadfast Courier",
+        zones: {
+          insideDhaka: { label: "কুমিল্লার ভেতরে", fee: 80 },
+          outsideDhaka: { label: "কুমিল্লার বাইরে", fee: 150 }
+        }
+      },
+      payments: {
+        cod: true,
+        bkash: "01XXXXXXXXX",
+        nagad: "01XXXXXXXXX"
+      },
+      defaultProducts: [
+        { id: "PA-001", name: "Classic Tote Bag", category: "Bags", price: 1250, inStock: true, image: "‪https://www.dreamstime.com/monarch-orange-butterfly-bright-summer-flowers-background-blue-foliage-fairy-garden-macro-artistic-image-monarch-image167030287" },
+        { id: "PA-002", name: "Minimalist Watch", category: "Accessories", price: 600, inStock: true, image: "‪C:\Users\Anupam\Downloads\5555555555.jpeg" },
+        { id: "PA-003", name: "Traditional Gold Jewelry Set", category: "Jewelry", price: 850, inStock: true, image: "images/5555555555.jpeg" },
+        { id: "PA-004", name: "Ceramic Mug Set", category: "Lifestyle", price: 630, inStock: true, image: "images/‪C:\Users\Anupam\Downloads\5555555555.jpeg" },
+        { id: "PA-005", name: "Bridal Pearl Necklace", category: "Jewelry", price: 1450, inStock: true, image: "images/product-05.jpg" },
+        { id: "PA-006", name: "Oxidized Jhumka Earrings", category: "Jewelry", price: 350, inStock: true, image: "images/product-06.jpg" },
+        { id: "PA-007", name: "Gold Plated Bangles Set", category: "Jewelry", price: 780, inStock: true, image: "images/product-07.jpg" },
+        { id: "PA-008", name: "Leather Crossbody Bag", category: "Bags", price: 1150, inStock: true, image: "images/product-08.jpg" },
+        { id: "PA-009", name: "Canvas Mini Backpack", category: "Bags", price: 980, inStock: true, image: "images/product-09.jpg" },
+        { id: "PA-010", name: "Velvet Clutch Purse", category: "Bags", price: 720, inStock: true, image: "images/product-10.jpg" },
+        { id: "PA-011", name: "Cotton Overshirt", category: "Apparel", price: 890, inStock: true, image: "images/product-11.jpg" },
+        { id: "PA-012", name: "Linen Summer Kurti", category: "Apparel", price: 1100, inStock: true, image: "images/product-12.jpg" },
+        { id: "PA-013", name: "Silk Printed Scarf", category: "Apparel", price: 450, inStock: true, image: "images/product-13.jpg" },
+        { id: "PA-014", name: "Handloom Cotton Sharee", category: "Apparel", price: 1650, inStock: true, image: "images/product-14.jpg" },
+        { id: "PA-015", name: "Classic Aviator Sunglasses", category: "Accessories", price: 550, inStock: true, image: "images/product-15.jpg" },
+        { id: "PA-016", name: "Slim Leather Wallet", category: "Accessories", price: 680, inStock: true, image: "images/product-16.jpg" },
+        { id: "PA-017", name: "Beaded Hair Clip Set", category: "Accessories", price: 250, inStock: true, image: "images/product-17.jpg" },
+        { id: "PA-018", name: "Scented Soy Candle", category: "Lifestyle", price: 490, inStock: true, image: "images/product-18.jpg" },
+        { id: "PA-019", name: "Stainless Steel Water Flask", category: "Lifestyle", price: 750, inStock: true, image: "images/product-19.jpg" },
+        { id: "PA-020", name: "Handmade Jewelry Organizer Box", category: "Lifestyle", price: 920, inStock: true, image: "images/product-20.jpg" }
+      ],
+      createOrder(customer, items, zoneKey = "insideDhaka", paymentMethod = "COD") {
+        const zone = this.delivery.zones[zoneKey] || this.delivery.zones.insideDhaka;
+        const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+        return {
+          brand: `${this.brandName.bn} (${this.brandName.en})`,
+          customer,
+          items,
+          deliveryZone: zone.label,
+          deliveryFee: zone.fee,
+          subtotal,
+          total: subtotal + zone.fee,
+          courier: this.delivery.courierPartner,
+          paymentMethod
+        };
+      }
+    };
+
+    const brandLabel = `${priAuraStore.brandName.bn} (${priAuraStore.brandName.en})`;
+    document.title = `${brandLabel} — Online Store`;
+    document.getElementById("brandLogo").textContent = brandLabel;
+    document.getElementById("heroTitle").textContent = `${brandLabel} — আপনার পছন্দের কালেকশন`;
+
+    const cleanWa = priAuraStore.whatsappNumber.replace(/\D/g, "");
+    const waFooterEl = document.getElementById("waFooterLink");
+    waFooterEl.href = `https://wa.me/${cleanWa}`;
+    waFooterEl.textContent = `WhatsApp: +${cleanWa}`;
+    if (priAuraStore.facebookUrl) {
+      document.getElementById("fbPageLink").href = priAuraStore.facebookUrl;
+    }
+
+    const zoneEl = document.getElementById("zone");
+    zoneEl.innerHTML = Object.entries(priAuraStore.delivery.zones).map(([key, z]) =>
+      `<option value="${key}">${z.label} (${priAuraStore.currency.symbol}${z.fee})</option>`
+    ).join("");
+
+    const payMethodEl = document.getElementById("paymentMethod");
+    const payInfoEl = document.getElementById("payInfo");
+
+    function updatePayInfo() {
+      const m = payMethodEl.value;
+      if (m === "bKash") {
+        payInfoEl.style.display = "block";
+        payInfoEl.innerHTML = `<strong>bKash নম্বর:</strong> ${priAuraStore.payments.bkash}<br/>পেমেন্ট করে অর্ডার পাঠানোর সময় TrxID WhatsApp-এ লিখে দিন।`;
+      } else if (m === "Nagad") {
+        payInfoEl.style.display = "block";
+        payInfoEl.innerHTML = `<strong>Nagad নম্বর:</strong> ${priAuraStore.payments.nagad}<br/>পেমেন্ট করে অর্ডার পাঠানোর সময় TrxID WhatsApp-এ লিখে দিন।`;
+      } else {
+        payInfoEl.style.display = "none";
+      }
+    }
+    payMethodEl.addEventListener("change", updatePayInfo);
+
+    const products = priAuraStore.defaultProducts.filter(p => p.inStock !== false);
+    let activeCategory = "All";
+    let cart = JSON.parse(localStorage.getItem(priAuraStore.storageKey) || "{}");
+
+    const filtersEl = document.getElementById("filters");
+    const gridEl = document.getElementById("productGrid");
+    const backdropEl = document.getElementById("cartBackdrop");
+
+    function formatPrice(amount) {
+      return `${priAuraStore.currency.symbol}${Number(amount).toLocaleString("en-IN")}`;
+    }
+
+    function renderFilters() {
+      const categories = ["All", ...new Set(products.map(p => p.category))];
+      if (!categories.includes(activeCategory)) activeCategory = "All";
+
+      filtersEl.innerHTML = categories.map(cat => `
+        <button class="filter-btn ${cat === activeCategory ? "active" : ""}" data-cat="${cat}">
+          ${cat === "All" ? "সব প্রোডাক্ট" : cat}
+        </button>
+      `).join("");
+
+      filtersEl.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderFilters();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const list = activeCategory === "All"
+        ? products
+        : products.filter(p => p.category === activeCategory);
+
+      gridEl.innerHTML = list.map(p => `
+        <article class="card">
+          <img
+            src="${p.image || FALLBACK_IMAGE}"
+            alt="${p.name}"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
+          />
+          <div class="card-body">
+            <span class="category">${p.category}</span>
+            <h3 class="title">${p.name}</h3>
+            <div class="price">${formatPrice(p.price)}</div>
+            <button class="add-btn" onclick="addToCart('${p.id}')">কার্টে যোগ করুন</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function saveCart() {
+      localStorage.setItem(priAuraStore.storageKey, JSON.stringify(cart));
+      updateCartUI();
+    }
+
+    window.addToCart = function(id) {
+      if (!products.some(p => p.id === id)) return;
+      cart[id] = (cart[id] || 0) + 1;
+      saveCart();
+    };
+
+    window.changeQty = function(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      saveCart();
+    };
+
+    function updateCartUI() {
+      const ids = Object.keys(cart).filter(id => products.some(p => p.id === id) && cart[id] > 0);
+      const count = ids.reduce((sum, id) => sum + cart[id], 0);
+      document.getElementById("cartCount").textContent = count;
+
+      const itemsEl = document.getElementById("cartItems");
+      if (!ids.length) {
+        itemsEl.innerHTML = `<p style="color:var(--muted);">কার্ট খালি আছে।</p>`;
+        document.getElementById("subtotal").textContent = formatPrice(0);
+        document.getElementById("deliveryFee").textContent = formatPrice(0);
+        document.getElementById("grandTotal").textContent = formatPrice(0);
+        return;
+      }
+
+      let subtotal = 0;
+      itemsEl.innerHTML = ids.map(id => {
+        const p = products.find(item => item.id === id);
+        const qty = cart[id];
+        subtotal += p.price * qty;
+        return `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight:600;">${p.name}</div>
+              <div style="font-size:0.85rem;color:var(--muted);">${formatPrice(p.price)} × ${qty}</div>
+            </div>
+            <div class="qty-controls">
+              <button onclick="changeQty('${p.id}', -1)">-</button>
+              <span style="margin:0 6px;">${qty}</span>
+              <button onclick="changeQty('${p.id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const fee = priAuraStore.delivery.zones[zoneEl.value]?.fee || 0;
+      document.getElementById("subtotal").textContent = formatPrice(subtotal);
+      document.getElementById("deliveryFee").textContent = formatPrice(fee);
+      document.getElementById("grandTotal").textContent = formatPrice(subtotal + fee);
+    }
+
+    function buildWhatsAppOrderText(order) {
+      const itemsText = order.items
+        .map((item, i) => `${i + 1}. ${item.name} × ${item.qty} = ${formatPrice(item.price * item.qty)}`)
+        .join("\n");
+
+      return [
+        `*নতুন অর্ডার — ${order.brand}*`,
+        `-------------------------`,
+        `*নাম:* ${order.customer.name}`,
+        `*মোবাইল:* ${order.customer.phone}`,
+        `*ঠিকানা:* ${order.customer.address}`,
+        `*ডেলিভারি এলাকা:* ${order.deliveryZone}`,
+        `*পেমেন্ট পদ্ধতি:* ${order.paymentMethod}`,
+        `-------------------------`,
+        `*প্রোডাক্টসমূহ:*`,
+        itemsText,
+        `-------------------------`,
+        `সাবটোটাল: ${formatPrice(order.subtotal)}`,
+        `ডেলিভারি চার্জ: ${formatPrice(order.deliveryFee)}`,
+        `*মোট বিল: ${formatPrice(order.total)}*`,
+        `কুরিয়ার: ${order.courier}`
+      ].join("\n");
+    }
+
+    document.getElementById("openCartBtn").addEventListener("click", () => {
+      backdropEl.classList.add("open");
+      updateCartUI();
+    });
+    document.getElementById("closeCartBtn").addEventListener("click", () => backdropEl.classList.remove("open"));
+    backdropEl.addEventListener("click", (e) => { if (e.target === backdropEl) backdropEl.classList.remove("open"); });
+    zoneEl.addEventListener("change", updateCartUI);
+
+    document.getElementById("orderForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const items = Object.entries(cart)
+        .map(([id, qty]) => {
+          const p = products.find(item => item.id === id);
+          if (!p || qty <= 0) return null;
+          return { id: p.id, name: p.name, qty: Number(qty), price: p.price };
+        })
+        .filter(Boolean);
+
+      if (!items.length) return;
+
+      const customer = {
+        name: document.getElementById("custName").value.trim(),
+        phone: document.getElementById("custPhone").value.trim(),
+        address: document.getElementById("custAddress").value.trim()
+      };
+
+      const orderSummary = priAuraStore.createOrder(customer, items, zoneEl.value, payMethodEl.value);
+      const messageText = buildWhatsAppOrderText(orderSummary);
+      const cleanNumber = priAuraStore.whatsappNumber.replace(/\D/g, "");
+      const whatsappUrl = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(messageText)}`;
+
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+
+      cart = {};
+      saveCart();
+      e.target.reset();
+      updatePayInfo();
+
+      const msgEl = document.getElementById("orderMsg");
+      msgEl.style.display = "block";
+      msgEl.innerHTML = `
+        ধন্যবাদ <strong>${customer.name}</strong>! আপনার অর্ডারের সামারি তৈরি হয়েছে (মোট ${formatPrice(orderSummary.total)})।<br/>
+        <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:8px;color:var(--accent);font-weight:700;text-decoration:underline;">
+          WhatsApp অটোমেটিক না খুললে এখানে ক্লিক করে পাঠান →
+        </a>
+      `;
+    });
+
+    renderFilters();
+    renderProducts();
+    updateCartUI();
+  </script>
+</body>
+</html>
